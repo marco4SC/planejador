@@ -44,9 +44,9 @@ input:focus,select:focus{outline:2px solid var(--pink);outline-offset:1px}
 .send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--black);color:var(--pink);font-size:20px;display:grid;place-items:center}
 @media(prefers-color-scheme:dark){.send{background:var(--pink);color:var(--black)}}
 .send:disabled{opacity:.4}
-nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--black);padding:6px calc(var(--sr) + 4px) calc(var(--sb) + 4px) calc(var(--sl) + 4px)}
-nav button{background:none;border:0;color:#a9a0a5;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;padding:4px 0}
-nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--black);padding:6px calc(var(--sr) + 4px) calc(var(--sb) + 4px) calc(var(--sl) + 4px)}
+nav a{text-decoration:none}nav button,nav a{background:none;border:0;color:#a9a0a5;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;padding:4px 0}
+nav button svg,nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-selected=true]{color:var(--pink)}
 h2{font-size:20px;margin:6px 0 12px;letter-spacing:-.01em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
@@ -98,7 +98,7 @@ dialog input,dialog select{border-radius:12px}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
 </style></head>
 <body>
-<header><h1>Planejador <span>financeiro</span></h1><div style="display:flex;gap:4px;align-items:center"><a class="icon-btn planner-link" href="planner/" aria-label="Abrir o Planner">Planner ›</a><button class="icon-btn" id="openSettings" aria-label="Ajustes e backup">Ajustes</button></div></header>
+<header><h1>Planejador <span>financeiro</span></h1><div style="display:flex;gap:4px;align-items:center"><a class="icon-btn planner-link to-planner" href="planner/" aria-label="Abrir o Planner">Planner ›</a><button class="icon-btn" id="openSettings" aria-label="Ajustes e backup">Ajustes</button></div></header>
 
 <main>
  <section class="view on" id="v-chat" aria-label="Conversa">
@@ -142,6 +142,7 @@ dialog input,dialog select{border-radius:12px}
  <button role="tab" data-v="graf" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>Gráficos</button>
  <button role="tab" data-v="lanc" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Lançamentos</button>
  <button role="tab" data-v="metas" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg>Metas</button>
+ <a class="to-planner" href="planner/" aria-label="Abrir o Planner"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Planner</a>
 </nav>
 
 <dialog id="dTx"><form method="dialog" id="fTx">
@@ -372,6 +373,7 @@ $('bReset').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.tar
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))$('installTip').style.display='block';
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+{const p=location.pathname,base=p.endsWith('/')?p:(/\.html?$/.test(p)?p.replace(/[^/]*$/,''):p+'/'),url=base+'planner/';document.querySelectorAll('.to-planner').forEach(a=>{a.href=url;a.addEventListener('click',e=>{e.preventDefault();location.assign(url)})})}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 renderChat();render();
