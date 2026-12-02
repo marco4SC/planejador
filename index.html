@@ -22,6 +22,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 header{background:var(--black);color:#fff;padding:calc(var(--st) + 10px) calc(var(--sr) + 16px) 12px calc(var(--sl) + 16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
 header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
 header h1 span{color:var(--pink)}
+a.icon-btn.planner-link{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--pink);border-radius:999px;padding:0 12px;min-height:34px}
 .icon-btn{background:none;border:0;color:var(--pink);font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 6px;cursor:pointer}
 main{flex:1;overflow:hidden;position:relative}
 .view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px calc(var(--sr) + 14px) 20px calc(var(--sl) + 14px);display:none}
@@ -97,7 +98,7 @@ dialog input,dialog select{border-radius:12px}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
 </style></head>
 <body>
-<header><h1>Planejador <span>financeiro</span></h1><button class="icon-btn" id="openSettings" aria-label="Ajustes e backup">Ajustes</button></header>
+<header><h1>Planejador <span>financeiro</span></h1><div style="display:flex;gap:4px;align-items:center"><a class="icon-btn planner-link" href="planner/" aria-label="Abrir o Planner">Planner ›</a><button class="icon-btn" id="openSettings" aria-label="Ajustes e backup">Ajustes</button></div></header>
 
 <main>
  <section class="view on" id="v-chat" aria-label="Conversa">
