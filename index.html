@@ -20,9 +20,10 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 header{background:var(--black);color:#fff;padding:calc(var(--st) + 10px) calc(var(--sr) + 16px) 12px calc(var(--sl) + 16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
-header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+header h1{margin:0;min-width:0;font-size:clamp(18px,5.4vw,22px);font-weight:700;letter-spacing:-.01em}
 header h1 span{color:var(--pink)}
-a.icon-btn.planner-link{white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--pink);border-radius:999px;padding:0 12px;min-height:34px}
+.pf-chip{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--pink);color:var(--black);font:inherit;font-weight:700;font-size:15px;cursor:pointer;margin-left:4px}
+a.icon-btn.planner-link{flex:none;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--pink);border-radius:999px;padding:0 12px;min-height:34px}
 .icon-btn{background:none;border:0;color:var(--pink);font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 6px;cursor:pointer}
 main{flex:1;overflow:hidden;position:relative}
 .view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px calc(var(--sr) + 14px) 20px calc(var(--sl) + 14px);display:none}
@@ -98,7 +99,7 @@ dialog input,dialog select{border-radius:12px}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
 </style></head>
 <body>
-<header><h1>Planejador <span>financeiro</span></h1><div style="display:flex;gap:4px;align-items:center"><a class="icon-btn planner-link to-planner" href="planner/" aria-label="Abrir o Planner">Planner ›</a><button class="icon-btn" id="openSettings" aria-label="Ajustes e backup">Ajustes</button></div></header>
+<header><h1>Planejador <span>financeiro</span></h1><div style="display:flex;gap:4px;align-items:center"><a class="icon-btn planner-link to-planner" href="planner/" aria-label="Abrir o Planner">Planner ›</a><button class="pf-chip" id="pfBtn" aria-label="Perfis"></button><button class="icon-btn" id="openSettings" aria-label="Ajustes e backup"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
 
 <main>
  <section class="view on" id="v-chat" aria-label="Conversa">
@@ -187,8 +188,9 @@ dialog input,dialog select{border-radius:12px}
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="perfis.js"></script>
 <script>{
-const K='planfin-ios-v1',KEYK='planfin-ios-key';
+const K=PERFIL.key('planfin-ios-v1'),KEYK=PERFIL.key('planfin-ios-key');
 let S={tx:[],goals:[],chat:[]};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Não foi possível salvar no aparelho')}};
@@ -373,6 +375,7 @@ $('bReset').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.tar
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))$('installTip').style.display='block';
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+$('pfBtn').textContent=PERFIL.inicial;$('pfBtn').title='Perfil: '+PERFIL.nome;$('pfBtn').onclick=()=>PERFIL.abrir();
 {const p=location.pathname,base=p.endsWith('/')?p:(/\.html?$/.test(p)?p.replace(/[^/]*$/,''):p+'/'),url=base+'planner/';document.querySelectorAll('.to-planner').forEach(a=>{a.href=url;a.addEventListener('click',e=>{e.preventDefault();location.assign(url)})})}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
