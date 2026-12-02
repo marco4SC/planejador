@@ -1,19 +1,20 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Planner inteligente</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Planner"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Planner"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">
 <style>
 /* VOICE: minimal, quiet, black on white, like a printed agenda
    IDEA: an undated paper planner that sorts itself by urgency
    PICTURE: the agenda list itself, urgency ranks in large type
    COLOUR and TYPE: white, black, greys; Times New Roman only
    LAYOUT: tabs on top, one working sheet, stacks below 600px */
-:root{color-scheme:light;--ink:#111;--mu:#7a7a7a;--ln:#e3e3e3;--soft:#f6f6f6}
+:root{color-scheme:light;--ink:#111;--mu:#7a7a7a;--ln:#e3e3e3;--soft:#f6f6f6;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "Times New Roman",Times,serif;overflow-x:clip}
+body{margin:0;min-height:100dvh;padding-left:var(--sl);padding-right:var(--sr);background:#fff;color:var(--ink);font:17px/1.5 "Times New Roman",Times,serif;overflow-x:clip}
 h1,h2,h3{font-weight:400;margin:0;line-height:1.1}
-header{max-width:1240px;margin:auto;padding:28px max(4vw,16px) 0;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+header{max-width:1240px;margin:auto;padding:calc(var(--st) + 22px) max(4vw,16px) 0;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 header h1{font-size:clamp(34px,5vw,50px)}header p{margin:0;color:var(--mu)}
 nav{max-width:1240px;margin:18px auto 0;padding:0 max(4vw,16px);display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--ln)}
 nav button{flex:none;border:0;background:none;padding:12px 16px;min-height:44px;font:17px "Times New Roman",serif;color:var(--mu);cursor:pointer}
@@ -22,17 +23,18 @@ main{max-width:1240px;margin:0 auto 48px;padding:24px max(4vw,16px)}
 .sec{display:none}.sec.on{display:block}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}.bar h2{font-size:clamp(28px,3.5vw,38px);flex:1}
 button,input,select,textarea{font:16px "Times New Roman",serif;color:var(--ink)}
-.b{min-height:44px;min-width:44px;border:1px solid var(--ln);background:#fff;padding:0 14px;cursor:pointer}
+button,a{touch-action:manipulation}select{background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%23777%27/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:28px}input[type=date],input[type=time]{min-width:0;width:100%;text-align:left}input[type=checkbox]{-webkit-appearance:auto;appearance:auto}
+.b{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:1px solid var(--ln);background:#fff;padding:0 14px;cursor:pointer}
 .b.p{background:var(--ink);color:#fff;border-color:var(--ink)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-input,select,textarea{min-height:44px;border:1px solid var(--ln);padding:8px 10px;background:#fff;border-radius:0}
+input,select,textarea{-webkit-appearance:none;appearance:none;width:auto;min-height:44px;border:1px solid var(--ln);padding:8px 10px;background:#fff;border-radius:0}
 .ranks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ln);margin-bottom:20px}
 .ranks button{border:0;border-right:1px solid var(--ln);background:#fff;padding:14px 16px;text-align:left;cursor:pointer;min-height:44px}
 .ranks button:last-child{border-right:0}.ranks button[aria-pressed=true]{background:var(--ink);color:#fff}
 .ranks strong{display:block;font-size:clamp(30px,4vw,44px);font-weight:400;line-height:1}.ranks span{font-size:15px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tools input[type=search]{flex:1 1 240px}
 .ag{list-style:none;margin:0;padding:0}.ag li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--ln);align-items:start}
-.ag .when{white-space:nowrap}.ag .when b{display:block;font-weight:400;font-size:20px}.ag .when small{color:var(--mu)}
+.ag .when{white-space:nowrap}@media(hover:hover){}.ag .when b{display:block;font-weight:400;font-size:20px}.ag .when small{color:var(--mu)}
 .ag h3{font-size:19px}.ag p{margin:2px 0 0;color:var(--mu);font-size:15px}.ag li.done h3{text-decoration:line-through;color:var(--mu)}
 .tag{display:inline-block;font-size:13px;padding:1px 8px;border:1px solid var(--ink);margin-right:6px;white-space:nowrap}
 .tag.u0{background:var(--ink);color:#fff}.tag.u2,.tag.u3,.tag.u4{border-color:var(--ln);color:var(--mu)}
@@ -61,18 +63,23 @@ td.v{text-align:right;white-space:nowrap}
 .bl li.d span{text-decoration:line-through;color:var(--mu)}.bl input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#111}.bl span{flex:1}
 .hab{overflow-x:auto}.hab td,.hab th{padding:3px 2px;text-align:center;border:0}.hab td.nm{text-align:left;padding-right:10px;white-space:nowrap}
 .ck{width:26px;height:26px;border:1px solid var(--ln);background:#fff;cursor:pointer;padding:0}.ck.on{background:var(--ink);border-color:var(--ink)}
-dialog{border:1px solid var(--ink);border-radius:0;padding:24px;width:min(520px,94vw)}dialog::backdrop{background:#0005}
+dialog{border:1px solid var(--ink);border-radius:0;padding:24px;width:min(520px,94vw);max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch}dialog::backdrop{background:#0005}
 .fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.fg label{display:flex;flex-direction:column;font-size:14px;color:var(--mu);gap:4px}.fg .w{grid-column:1/-1}
 .fg textarea{min-height:80px}.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .note{font-size:14px;color:var(--mu);margin-top:16px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mu);margin-top:12px}
 @media(max-width:900px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}.fin{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.ranks{grid-template-columns:repeat(2,minmax(0,1fr))}.ranks button:nth-child(2){border-right:0}.ranks button:nth-child(-n+2){border-bottom:1px solid var(--ln)}
+@media(max-width:600px){
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--ln);border-bottom:0;padding:0 calc(var(--sr) + 4px) var(--sb) calc(var(--sl) + 4px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+nav button{padding:10px 0 8px;font-size:12px;min-height:52px}nav button[aria-selected=true]{box-shadow:inset 0 2px 0 var(--ink)}
+main{padding-bottom:calc(var(--sb) + 84px)}header h1{font-size:34px}header{padding-top:calc(var(--st) + 14px)}
+dialog{width:100%;max-width:100%;margin:auto 0 0;border:0;border-top:1px solid var(--ink);padding:20px 16px calc(var(--sb) + 20px)}
+.ranks{grid-template-columns:repeat(2,minmax(0,1fr))}.ranks button:nth-child(2){border-right:0}.ranks button:nth-child(-n+2){border-bottom:1px solid var(--ln)}
 .ag li{grid-template-columns:minmax(0,1fr) auto}.ag .when{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}.ag .when b{font-size:17px}
 .dc{min-height:58px;padding:3px}.ev{font-size:0;height:6px;width:6px;background:#bbb;border-radius:3px}.ev.u0,.ev.u1{background:#111}
 .wk{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:minmax(0,1fr)}.kp div{border-right:0;border-bottom:1px solid var(--ln)}.fg{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<header><div><h1>Planner</h1><p id="hoje"></p></div><div style="display:flex;gap:8px"><button class="b p" id="nw">+ Compromisso</button><button class="b" id="bk">Backup</button></div></header>
+<header><div><h1>Planner</h1><p id="hoje"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="b" href="../" aria-label="Voltar ao planejador financeiro">‹ Financeiro</a><button class="b p" id="nw">+ Compromisso</button><button class="b" id="bk">Backup</button></div></header>
 <nav role="tablist" id="tabs"></nav>
 <main>
 <section class="sec" id="s-ag">
@@ -118,9 +125,9 @@ function urg(e){if(e.done)return 4;const h=(due(e)-Date.now())/36e5;if(h<0)retur
 const rel=e=>{const dd=Math.round((new Date(e.d+'T00:00')-new Date(key(now)+'T00:00'))/864e5);return dd===0?'hoje':dd===1?'amanhã':dd===-1?'ontem':dd<0?`há ${-dd} dias`:`em ${dd} dias`};
 if(!S.ev.length&&!S._seeded){const t=d=>key(add(now,d));S.ev=[{id:1,t:'Entregar relatório',d:t(0),h:'18:00',c:'Trabalho',imp:1,n:'Revisar números antes de enviar'},{id:2,t:'Prova de Cálculo',d:t(2),h:'08:00',c:'Faculdade',imp:1,n:'Capítulos 4 a 6'},{id:3,t:'Pagar fatura do cartão',d:t(-1),h:'',c:'Finanças',imp:1,n:''},{id:4,t:'Dentista',d:t(5),h:'15:30',c:'Saúde',imp:0,n:''},{id:5,t:'Aniversário da Ana',d:t(12),h:'',c:'Pessoal',imp:0,n:'Comprar presente'}];S._seeded=1;save()}
 let F={u:-1,q:'',c:'',s:'a'};
-const T=[['ag','Compromissos'],['mes','Mês'],['sem','Semana'],['fin','Finanças'],['bkt','Bucket list'],['hab','Hábitos']];
-$('tabs').innerHTML=T.map(([k,n])=>`<button role="tab" data-k="${k}">${n}</button>`).join('');
-function tab(k){if(!T.some(t=>t[0]===k))k='ag';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k))}
+const T=[['ag','Compromissos','Agenda'],['mes','Mês','Mês'],['sem','Semana','Semana'],['fin','Finanças','Finanças'],['bkt','Bucket list','Bucket'],['hab','Hábitos','Hábitos']];const sm=matchMedia('(max-width:600px)');
+const lbl=()=>{$('tabs').innerHTML=T.map(([k,n,c])=>`<button role="tab" data-k="${k}">${sm.matches?c:n}</button>`).join('');tab(location.hash.slice(1))};
+function tab(k){scrollTo(0,0);if(!T.some(t=>t[0]===k))k='ag';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k))}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.k};addEventListener('hashchange',()=>tab(location.hash.slice(1)));
 const hl=(s,q)=>{s=esc(s);if(!q)return s;const i=s.toLowerCase().indexOf(esc(q).toLowerCase());return i<0?s:s.slice(0,i)+'<mark>'+s.slice(i,i+esc(q).length)+'</mark>'+s.slice(i+esc(q).length)};
 function rAg(){const pend=S.ev.filter(e=>!e.done),cnt=[0,1,2,3].map(u=>pend.filter(e=>urg(e)===u).length);
@@ -172,6 +179,6 @@ const hm=n=>{HM+=n;if(HM<0){HM=11;HY--}if(HM>11){HM=0;HY++}rHab()};$('hp').oncli
 $('bk').onclick=()=>{$('bx').value=JSON.stringify(S);$('bd').showModal()};$('bcl').onclick=()=>$('bd').close();
 $('bc').onclick=()=>{navigator.clipboard.writeText($('bx').value).then(()=>$('bc').textContent='Copiado!',()=>$('bx').select())};
 $('bim').onclick=()=>{try{S=Object.assign(JSON.parse(JSON.stringify(BL)),JSON.parse($('bx').value));save();all();$('bd').close()}catch(e){$('bim').textContent='Texto inválido'}};
-function all(){rAg();rMes();rSem();rFin();rBkt();rHab()}all();tab(location.hash.slice(1));setInterval(rAg,60000);
+function all(){rAg();rMes();rSem();rFin();rBkt();rHab()}all();lbl();sm.addEventListener?.('change',lbl);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rAg()});setInterval(rAg,60000);
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>
